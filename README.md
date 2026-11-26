@@ -19,9 +19,11 @@ FinGPT-Agents splits the work across specialist agents with structured handoffs.
 ```
 Raw 10-K PDFs
     ↓
-[DataIngestionAgent]   → Extract text (pdfplumber + OCR fallback for scans)
+[Filings download]     → 10-K primary documents from SEC EDGAR
     ↓
-[DataProcessingAgent]  → Chunk text, embed with Ollama, build FAISS index
+[Text extraction]      → BeautifulSoup for HTML, PyPDF2 + OCR fallback for scanned PDFs
+    ↓
+[RAGAgent index]       → Chunk text, embed with Ollama, build FAISS index
     ↓
 [RAGAgent]             → For each question:
                           1. Embed the question
@@ -41,7 +43,7 @@ Answer + retrieved source chunks
 
 ## Stack
 
-Python 3.10+ · Ollama (local LLM, default `llama3`) · FAISS (vector store) · LangChain (RAG orchestration) · pdfplumber (PDF text extraction)
+Python 3.11+ · Ollama (local LLM, default `llama3`) · FAISS (vector store) · LangChain (RAG orchestration) · PyPDF2 / BeautifulSoup (text extraction) · yfinance (market data)
 
 ## Quick start
 
@@ -50,16 +52,25 @@ git clone https://github.com/KrishnanshSood/fingpt-agents
 cd fingpt-agents
 
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e ".[dev]"
 
 # Install Ollama from https://ollama.com and pull a model
 ollama pull llama3
 
-# Drop 10-K PDFs in data/filings/, named AAPL_10K_<year>.pdf
-python run_rag_agent.py
+# SEC EDGAR requires a User-Agent with contact info
+export SEC_USER_AGENT="fingpt-agents you@example.com"
+
+fingpt ingest --ticker AAPL          # prices -> data/stock_data, returns -> data/processed_data, 10-Ks -> data/filings
+fingpt market --ticker AAPL          # summary of processed price data
+fingpt ask "What were Apple's top risk factors?" --ticker AAPL
 ```
 
-Full setup (Tesseract, Poppler for OCR fallback on scanned PDFs) in [SETUP.md](./SETUP.md).
+`fingpt ingest --skip-filings` fetches market data only. Filings are saved as
+`<TICKER>_10K_<year>.htm` (or `.pdf`); any `*10K*` PDF/HTML file you drop into
+`data/filings/` is also picked up. OCR of scanned PDFs is optional and needs the
+Tesseract and Poppler binaries on your PATH.
+
+Run the offline test suite with `pytest`.
 
 ## Example session
 
@@ -82,7 +93,8 @@ The answer is grounded in retrieved chunks rather than the model's training-data
 
 ## Limitations (honest ones)
 
-- **Tested on AAPL filings.** The system is architecture-agnostic, but every new ticker requires placing PDFs in `data/filings/` and re-indexing.
+- **Tested on AAPL filings.** The system is architecture-agnostic, but other tickers have seen little testing.
+- **No persisted index.** The FAISS index is rebuilt in memory on every `fingpt ask`.
 - **No cross-filing reasoning yet.** The RAG retrieval is per-question; comparing "How did Apple's R&D spend change from 2020 to 2023?" still relies on the LLM stitching together separately-retrieved chunks.
 - **No automatic eval.** Quality is currently judged by spot-checking answers against source PDFs. A real eval set with ground-truth Q&A pairs is on the roadmap.
 
