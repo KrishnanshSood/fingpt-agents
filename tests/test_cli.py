@@ -1,7 +1,6 @@
 import sys
 import types
 
-import pandas as pd
 import pytest
 
 from fingpt_agents import cli, filings

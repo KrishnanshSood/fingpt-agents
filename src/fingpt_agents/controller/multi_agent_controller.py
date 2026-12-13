@@ -1,5 +1,7 @@
 from colorama import Fore, Style
+
 from fingpt_agents.utils.logger_utils import logger  # use centralized logger
+
 
 class MultiAgentController:
     def __init__(self):
