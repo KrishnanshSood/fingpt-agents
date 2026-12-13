@@ -74,6 +74,9 @@ def test_sec_user_agent_from_env(monkeypatch):
     monkeypatch.delenv("SEC_USER_AGENT", raising=False)
     with pytest.raises(RuntimeError):
         filings.sec_headers()
+    monkeypatch.setenv("SEC_USER_AGENT", "no-contact-info")
+    with pytest.raises(RuntimeError):
+        filings.sec_headers()
     monkeypatch.setenv("SEC_USER_AGENT", "tester test@example.com")
     assert filings.sec_headers() == {"User-Agent": "tester test@example.com"}
 
@@ -84,7 +87,8 @@ def test_download_10ks_offline(tmp_path, monkeypatch):
     submissions = {"filings": {"recent": {
         "form": ["8-K", "10-K", "10-K"],
         "accessionNumber": ["0-0-0", "0000320193-24-000123", "0000320193-23-000106"],
-        "filingDate": ["2024-01-01", "2024-11-01", "2023-11-03"],
+        "filingDate": ["2024-01-01", "2025-02-01", "2023-11-03"],
+        "reportDate": ["", "2024-09-28", "2023-09-30"],
         "primaryDocument": ["x.htm", "aapl-20240928.htm", "aapl-20230930.htm"],
     }}}
     requested = []

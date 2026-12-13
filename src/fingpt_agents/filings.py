@@ -21,10 +21,10 @@ REQUEST_DELAY_S = 0.2  # well under SEC's 10 requests/second limit
 
 def sec_headers() -> Dict[str, str]:
     user_agent = os.environ.get("SEC_USER_AGENT", "").strip()
-    if not user_agent:
+    if "@" not in user_agent:
         raise RuntimeError(
-            "SEC_USER_AGENT is not set. SEC EDGAR requires a User-Agent with contact "
-            'info, e.g. SEC_USER_AGENT="fingpt-agents you@example.com".'
+            "SEC_USER_AGENT is not set or has no contact email. SEC EDGAR requires a "
+            'User-Agent with contact info, e.g. SEC_USER_AGENT="fingpt-agents you@example.com".'
         )
     return {"User-Agent": user_agent}
 
@@ -45,14 +45,19 @@ def lookup_cik(ticker: str) -> str:
 
 
 def get_10k_documents(cik: str, years_back: int = 10) -> List[Tuple[str, str]]:
-    """Return (fiscal-year-ish filing year, document URL) for recent 10-Ks."""
+    """Return (fiscal year, document URL) for recent 10-Ks, newest first.
+
+    The fiscal year is the year of the period the filing reports on (EDGAR's
+    reportDate), falling back to the filing date when reportDate is missing.
+    """
     filings = _get(SUBMISSIONS_URL.format(cik=cik)).json()["filings"]["recent"]
     docs = []
     for i, form in enumerate(filings["form"]):
         if form != "10-K":
             continue
         acc_no = filings["accessionNumber"][i].replace("-", "")
-        year = filings["filingDate"][i][:4]
+        report_dates = filings.get("reportDate") or [""] * len(filings["form"])
+        year = (report_dates[i] or filings["filingDate"][i])[:4]
         doc = filings["primaryDocument"][i]
         docs.append((year, f"{ARCHIVES_URL}/{int(cik)}/{acc_no}/{doc}"))
         if len(docs) >= years_back:
@@ -66,7 +71,7 @@ def download_10ks(
     output_dir: str = "data/filings",
     cik: Optional[str] = None,
 ) -> List[str]:
-    """Download a ticker's 10-K primary documents as {TICKER}_10K_{year}.<ext>."""
+    """Download a ticker's 10-K primary documents as {TICKER}_10K_{fiscal year}.<ext>."""
     ticker = ticker.upper()
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     cik = cik or lookup_cik(ticker)
