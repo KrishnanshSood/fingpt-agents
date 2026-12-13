@@ -72,27 +72,9 @@ Tesseract and Poppler binaries on your PATH.
 
 Run the offline test suite with `pytest`.
 
-## Example session
-
-After ingesting Apple's 2023 10-K, you can ask:
-
-```
-Q: What were Apple's top risk factors mentioned in the 2023 10-K?
-
-A: Based on the retrieved sections, Apple identified the following key risk factors:
-1. Macroeconomic conditions affecting consumer spending on premium devices
-2. Supply chain concentration in specific geographic regions
-3. Foreign exchange volatility (a majority of revenue is non-USD)
-4. Intense competition in services and wearables categories
-5. Regulatory scrutiny around App Store practices
-
-[Retrieved from Item 1A — Risk Factors, pages 6–18]
-```
-
-The answer is grounded in retrieved chunks rather than the model's training-data memory of Apple, which is critical for financial accuracy (training cutoffs differ from filing dates).
-
 ## Limitations (honest ones)
 
+- **Some earlier AAPL files are not 10-Ks.** The files labeled 2020 to 2024 in `data/filings/` are exhibits (a subsidiaries list and stock award agreements), not the 10-K itself, so answers about those years were not grounded in the actual filings. A measured evaluation against ground-truth answers is in progress.
 - **Tested on AAPL filings.** The system is architecture-agnostic, but other tickers have seen little testing.
 - **No persisted index.** The FAISS index is rebuilt in memory on every `fingpt ask`.
 - **No cross-filing reasoning yet.** The RAG retrieval is per-question; comparing "How did Apple's R&D spend change from 2020 to 2023?" still relies on the LLM stitching together separately-retrieved chunks.
