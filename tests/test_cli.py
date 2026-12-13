@@ -52,8 +52,8 @@ def test_ask_wires_rag_agent(monkeypatch, capsys):
     seen = {}
 
     class FakeRAG:
-        def __init__(self, filings_dir, ticker, model):
-            seen.update(filings_dir=filings_dir, ticker=ticker, model=model)
+        def __init__(self, filings_dir, ticker, model, year, embed_model, k):
+            seen.update(filings_dir=filings_dir, ticker=ticker, model=model, year=year, k=k)
 
         def query(self, q):
             return f"answer to {q}"
@@ -62,7 +62,7 @@ def test_ask_wires_rag_agent(monkeypatch, capsys):
                         types.SimpleNamespace(RAGAgent=FakeRAG))
     assert cli.main(["ask", "Top risks?", "--ticker", "AAPL", "--model", "m"]) == 0
     assert capsys.readouterr().out.strip() == "answer to Top risks?"
-    assert seen == {"filings_dir": "data/filings", "ticker": "AAPL", "model": "m"}
+    assert seen == {"filings_dir": "data/filings", "ticker": "AAPL", "model": "m", "year": None, "k": 5}
 
 
 def test_ask_with_no_filings_reports_error(tmp_path):

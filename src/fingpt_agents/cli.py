@@ -28,7 +28,14 @@ def cmd_ingest(args: argparse.Namespace) -> int:
 def cmd_ask(args: argparse.Namespace) -> int:
     from fingpt_agents.agents.rag_agent import RAGAgent
 
-    agent = RAGAgent(filings_dir=args.filings_dir, ticker=args.ticker, model=args.model)
+    agent = RAGAgent(
+        filings_dir=args.filings_dir,
+        ticker=args.ticker,
+        model=args.model,
+        year=args.year,
+        embed_model=args.embed_model,
+        k=args.k,
+    )
     print(agent.query(args.question))
     return 0
 
@@ -66,7 +73,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("ask", help="ask a question about ingested 10-K filings")
     p.add_argument("question")
     p.add_argument("--ticker", default=None, help="restrict to one ticker's filings")
-    p.add_argument("--model", default="llama3", help="Ollama model name")
+    p.add_argument("--year", type=int, default=None, help="restrict to one fiscal year's filing")
+    p.add_argument("--model", default="llama3.1", help="Ollama chat model")
+    p.add_argument("--embed-model", default="nomic-embed-text", help="Ollama embedding model")
+    p.add_argument("-k", type=int, default=5, help="number of chunks to retrieve")
     p.add_argument("--filings-dir", default="data/filings")
     p.set_defaults(func=cmd_ask)
 
