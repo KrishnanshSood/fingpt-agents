@@ -1,0 +1,2 @@
+# Filings are hashed by the index cache and gold set: store them byte-for-byte.
+data/filings/** -text
