@@ -194,3 +194,6 @@ cython_debug/
 .cursorindexingignore
 # Persisted FAISS indexes (rebuilt from filings on demand)
 data/indexes/
+
+# Raw SEC API responses (re-downloadable with eval/fetch_sec_data.py)
+data/sec/
