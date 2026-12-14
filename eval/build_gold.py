@@ -149,7 +149,7 @@ def build() -> list:
         if missing:
             errors.append(f"{t} text: key terms {missing} not in quote")
         items.append({**base(t, "text", counters[t], q["question"]), "quote": q["quote"],
-                      "key_terms": q["key_terms"],
+                      "key_terms": q["key_terms"], "aliases": q.get("aliases", {}),
                       "location": {"char_offset": offset, "section": section_at(texts[t], offset)}})
 
     counters = {}
@@ -160,7 +160,8 @@ def build() -> list:
         if present:
             errors.append(f"{t} unanswerable: terms present in filing: {present}")
         items.append({**base(t, "unanswerable", counters[t], q["question"]), "why_absent": q["why_absent"],
-                      "absent_terms": q["absent_terms"]})
+                      "absent_terms": q["absent_terms"], "difficulty": q.get("difficulty", "normal"),
+                      "grading_note": q.get("grading_note", "")})
 
     if errors:
         sys.exit("Gold set checks failed:\n  " + "\n  ".join(errors))

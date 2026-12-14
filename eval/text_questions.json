@@ -1,87 +1,277 @@
 {
-  "_note": "Hand-written text and unanswerable questions. Each quote was copied from the text produced by fingpt_agents.utils.rag_utils.extract_text and is checked as an exact substring by eval/build_gold.py. key_terms are the minimal facts an answer must contain (case-insensitive) to count as correct under the key-term rule.",
+  "_note": "Hand-written text and unanswerable questions. Each quote was copied from the text produced by fingpt_agents.utils.rag_utils.extract_text and is checked as an exact substring by eval/build_gold.py. key_terms are the minimal facts an answer must contain (case-insensitive) to count as correct under the key-term rule. aliases maps a key term to accepted alternatives. All terms and aliases are matched after the normalization in fingpt_agents.evaluation.normalize.",
   "text": [
-    {"ticker": "AAPL", "question": "How many full-time equivalent employees did Apple have at the end of fiscal 2026?",
-     "quote": "As of September\u00a026, 2026, the Company had approximately 167,000 full-time equivalent employees.",
-     "key_terms": ["167,000"]},
-    {"ticker": "AAPL", "question": "What are Apple's reportable segments?",
-     "quote": "The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.",
-     "key_terms": ["Americas", "Europe", "Greater China", "Japan", "Rest of Asia Pacific"]},
-    {"ticker": "AAPL", "question": "Where is Apple's headquarters located?",
-     "quote": "The Company’s headquarters is located in Cupertino, California.",
-     "key_terms": ["Cupertino"]},
-    {"ticker": "AAPL", "question": "How large was the new share repurchase program Apple announced in April 2026?",
-     "quote": "In April 2026, the Company announced a new share repurchase program of up to $100 billion",
-     "key_terms": ["100 billion"]},
-    {"ticker": "AAPL", "question": "To what amount per share did Apple raise its quarterly dividend in 2026?",
-     "quote": "raised its quarterly dividend from $0.26 to $0.27 per share beginning in May 2026",
-     "key_terms": ["0.27"]},
-    {"ticker": "AAPL", "question": "According to Apple's risk factors, who provides its component and product manufacturing and logistical services, and where are many of them located?",
-     "quote": "The Company depends on component and product manufacturing and logistical services provided by outsourcing partners, many of which are located outside of the U.S.",
-     "key_terms": ["outsourcing partners", "outside"]},
-    {"ticker": "AAPL", "question": "Which firm is Apple's independent registered public accounting firm?",
-     "quote": "The Company’s independent registered public accounting firm, Ernst & Young LLP, has issued an audit report on the Company’s internal control over financial reporting",
-     "key_terms": ["Ernst & Young"]},
-
-    {"ticker": "MSFT", "question": "Approximately how many people did Microsoft employ full-time as of June 30, 2026?",
-     "quote": "As of June 30, 2026, we employed approximately 223,000 people on a full-time basis",
-     "key_terms": ["223,000"]},
-    {"ticker": "MSFT", "question": "What are Microsoft's three reporting segments?",
-     "quote": "We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.",
-     "key_terms": ["Productivity and Business Processes", "Intelligent Cloud", "More Personal Computing"]},
-    {"ticker": "MSFT", "question": "Where are Microsoft's corporate headquarters located?",
-     "quote": "Our corporate headquarters are located in Redmond, Washington.",
-     "key_terms": ["Redmond"]},
-    {"ticker": "MSFT", "question": "How much remained of Microsoft's $60 billion share repurchase program as of June 30, 2026?",
-     "quote": "As of June 30, 2026, $40.6 billion remained of our $60 billion share repurchase program.",
-     "key_terms": ["40.6 billion"]},
-    {"ticker": "MSFT", "question": "How many Microsoft employees were in product research and development as of June 30, 2026?",
-     "quote": "77,000 were in product research and development",
-     "key_terms": ["77,000"]},
-    {"ticker": "MSFT", "question": "According to Microsoft's risk factors, what does its cloud and AI strategy require?",
-     "quote": "Our cloud and AI strategy requires substantial investments and depends on evolving customer demand, technological developments, competitive dynamics, and regulatory conditions",
-     "key_terms": ["substantial investments"]},
-    {"ticker": "MSFT", "question": "Which firm did Microsoft engage as its independent registered public accounting firm?",
-     "quote": "The Company engaged Deloitte & Touche LLP, an independent registered public accounting firm",
-     "key_terms": ["Deloitte"]},
-
-    {"ticker": "NVDA", "question": "Approximately how many employees did NVIDIA have at the end of fiscal year 2026, and in how many countries?",
-     "quote": "As of the end of fiscal year 2026, we had approximately 42,000 employees in 38 countries",
-     "key_terms": ["42,000", "38"]},
-    {"ticker": "NVDA", "question": "What are NVIDIA's two operating segments?",
-     "quote": "Our two operating segments are \"Compute & Networking\" and \"Graphics.\"",
-     "key_terms": ["Compute & Networking", "Graphics"]},
-    {"ticker": "NVDA", "question": "Where is NVIDIA headquartered, and when was it originally incorporated?",
-     "quote": "Headquartered in Santa Clara, California, NVIDIA was incorporated in California in April 1993 and reincorporated in Delaware in April 1998.",
-     "key_terms": ["Santa Clara", "1993"]},
-    {"ticker": "NVDA", "question": "How large was the charge NVIDIA incurred in fiscal 2026 associated with H20 export licensing requirements?",
-     "quote": "As a result of these requirements, we incurred a $4.5 billion charge in the first quarter of fiscal year 2026 associated with H20 for excess inventory and purchase obligations",
-     "key_terms": ["4.5 billion"]},
-    {"ticker": "NVDA", "question": "Approximately how many NVIDIA employees are located in the region in and around Israel?",
-     "quote": "including the health and safety of our approximately 6,000 employees in the region",
-     "key_terms": ["6,000"]},
-    {"ticker": "NVDA", "question": "When did public trading of NVIDIA's common stock begin?",
-     "quote": "Public trading of our common stock began on January 22, 1999.",
-     "key_terms": ["January 22, 1999"]},
-    {"ticker": "NVDA", "question": "Which firm audited NVIDIA's internal control over financial reporting as of January 25, 2026?",
-     "quote": "has been audited by PricewaterhouseCoopers LLP, an independent registered public accounting firm",
-     "key_terms": ["PricewaterhouseCoopers"]}
+    {
+      "ticker": "AAPL",
+      "question": "How many full-time equivalent employees did Apple have at the end of fiscal 2026?",
+      "quote": "As of September 26, 2026, the Company had approximately 167,000 full-time equivalent employees.",
+      "key_terms": [
+        "167,000"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "AAPL",
+      "question": "What are Apple's reportable segments?",
+      "quote": "The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.",
+      "key_terms": [
+        "Americas",
+        "Europe",
+        "Greater China",
+        "Japan",
+        "Rest of Asia Pacific"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "AAPL",
+      "question": "Where is Apple's headquarters located?",
+      "quote": "The Company’s headquarters is located in Cupertino, California.",
+      "key_terms": [
+        "Cupertino"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "AAPL",
+      "question": "How large was the new share repurchase program Apple announced in April 2026?",
+      "quote": "In April 2026, the Company announced a new share repurchase program of up to $100 billion",
+      "key_terms": [
+        "100 billion"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "AAPL",
+      "question": "To what amount per share did Apple raise its quarterly dividend in 2026?",
+      "quote": "raised its quarterly dividend from $0.26 to $0.27 per share beginning in May 2026",
+      "key_terms": [
+        "0.27"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "AAPL",
+      "question": "According to Apple's risk factors, who provides its component and product manufacturing and logistical services, and where are many of them located?",
+      "quote": "The Company depends on component and product manufacturing and logistical services provided by outsourcing partners, many of which are located outside of the U.S.",
+      "key_terms": [
+        "outsourcing partners",
+        "outside"
+      ],
+      "aliases": {
+        "outsourcing partners": [
+          "third-party manufacturers",
+          "contract manufacturers"
+        ]
+      }
+    },
+    {
+      "ticker": "AAPL",
+      "question": "Which firm is Apple's independent registered public accounting firm?",
+      "quote": "The Company’s independent registered public accounting firm, Ernst & Young LLP, has issued an audit report on the Company’s internal control over financial reporting",
+      "key_terms": [
+        "Ernst & Young"
+      ],
+      "aliases": {
+        "Ernst & Young": [
+          "EY"
+        ]
+      }
+    },
+    {
+      "ticker": "MSFT",
+      "question": "Approximately how many people did Microsoft employ full-time as of June 30, 2026?",
+      "quote": "As of June 30, 2026, we employed approximately 223,000 people on a full-time basis",
+      "key_terms": [
+        "223,000"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "MSFT",
+      "question": "What are Microsoft's three reporting segments?",
+      "quote": "We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.",
+      "key_terms": [
+        "Productivity and Business Processes",
+        "Intelligent Cloud",
+        "More Personal Computing"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "MSFT",
+      "question": "Where are Microsoft's corporate headquarters located?",
+      "quote": "Our corporate headquarters are located in Redmond, Washington.",
+      "key_terms": [
+        "Redmond"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "MSFT",
+      "question": "How much remained of Microsoft's $60 billion share repurchase program as of June 30, 2026?",
+      "quote": "As of June 30, 2026, $40.6 billion remained of our $60 billion share repurchase program.",
+      "key_terms": [
+        "40.6 billion"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "MSFT",
+      "question": "How many Microsoft employees were in product research and development as of June 30, 2026?",
+      "quote": "77,000 were in product research and development",
+      "key_terms": [
+        "77,000"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "MSFT",
+      "question": "According to Microsoft's risk factors, what does its cloud and AI strategy require?",
+      "quote": "Our cloud and AI strategy requires substantial investments and depends on evolving customer demand, technological developments, competitive dynamics, and regulatory conditions",
+      "key_terms": [
+        "invest"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "MSFT",
+      "question": "Which firm did Microsoft engage as its independent registered public accounting firm?",
+      "quote": "The Company engaged Deloitte & Touche LLP, an independent registered public accounting firm",
+      "key_terms": [
+        "Deloitte"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "NVDA",
+      "question": "Approximately how many employees did NVIDIA have at the end of fiscal year 2026, and in how many countries?",
+      "quote": "As of the end of fiscal year 2026, we had approximately 42,000 employees in 38 countries",
+      "key_terms": [
+        "42,000",
+        "38"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "NVDA",
+      "question": "What are NVIDIA's two operating segments?",
+      "quote": "Our two operating segments are \"Compute & Networking\" and \"Graphics.\"",
+      "key_terms": [
+        "Compute & Networking",
+        "Graphics"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "NVDA",
+      "question": "Where is NVIDIA headquartered, and when was it originally incorporated?",
+      "quote": "Headquartered in Santa Clara, California, NVIDIA was incorporated in California in April 1993 and reincorporated in Delaware in April 1998.",
+      "key_terms": [
+        "Santa Clara",
+        "1993"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "NVDA",
+      "question": "How large was the charge NVIDIA incurred in fiscal 2026 associated with H20 export licensing requirements?",
+      "quote": "As a result of these requirements, we incurred a $4.5 billion charge in the first quarter of fiscal year 2026 associated with H20 for excess inventory and purchase obligations",
+      "key_terms": [
+        "4.5 billion"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "NVDA",
+      "question": "Approximately how many NVIDIA employees are located in the region in and around Israel?",
+      "quote": "including the health and safety of our approximately 6,000 employees in the region",
+      "key_terms": [
+        "6,000"
+      ],
+      "aliases": {}
+    },
+    {
+      "ticker": "NVDA",
+      "question": "When did public trading of NVIDIA's common stock begin?",
+      "quote": "Public trading of our common stock began on January 22, 1999.",
+      "key_terms": [
+        "January 22",
+        "1999"
+      ],
+      "aliases": {
+        "January 22": [
+          "Jan 22",
+          "Jan. 22",
+          "22 January"
+        ]
+      }
+    },
+    {
+      "ticker": "NVDA",
+      "question": "Which firm audited NVIDIA's internal control over financial reporting as of January 25, 2026?",
+      "quote": "has been audited by PricewaterhouseCoopers LLP, an independent registered public accounting firm",
+      "key_terms": [
+        "PricewaterhouseCoopers"
+      ],
+      "aliases": {
+        "PricewaterhouseCoopers": [
+          "PwC"
+        ]
+      }
+    }
   ],
   "unanswerable": [
-    {"ticker": "AAPL", "question": "How many iPhone units did Apple sell in fiscal 2026?",
-     "why_absent": "Apple does not disclose unit sales in the 10-K.",
-     "absent_terms": ["units sold", "unit sales", "iPhone units"]},
-    {"ticker": "AAPL", "question": "What percentage of the global smartphone market did Apple hold in fiscal 2026?",
-     "why_absent": "The filing only says Apple has a 'minority market share'; no percentage is given.",
-     "absent_terms": ["% of the global smartphone", "percent of the global smartphone", "smartphone market share of"]},
-    {"ticker": "MSFT", "question": "How many Xbox consoles did Microsoft sell in fiscal 2026?",
-     "why_absent": "The filing mentions 'lower volume of consoles sold' but gives no unit count.",
-     "absent_terms": ["million consoles", "consoles sold were", "units of Xbox"]},
-    {"ticker": "MSFT", "question": "What was the annual base salary of Microsoft's CEO in fiscal 2026?",
-     "why_absent": "Executive compensation is incorporated by reference from the proxy statement, not stated in the 10-K.",
-     "absent_terms": ["base salary", "annual salary"]},
-    {"ticker": "NVDA", "question": "What revenue guidance did NVIDIA give for fiscal year 2027?",
-     "why_absent": "The 10-K contains no forward revenue guidance or outlook figure.",
-     "absent_terms": ["revenue is expected to be", "outlook for fiscal year 2027", "guidance for fiscal year 2027"]}
+    {
+      "ticker": "AAPL",
+      "question": "How many iPhone units did Apple sell in fiscal 2026?",
+      "why_absent": "Apple does not disclose unit sales in the 10-K.",
+      "absent_terms": [
+        "units sold",
+        "unit sales",
+        "iPhone units"
+      ]
+    },
+    {
+      "ticker": "AAPL",
+      "question": "What percentage of the global smartphone market did Apple hold in fiscal 2026?",
+      "why_absent": "The filing only says Apple has a 'minority market share'; no percentage is given.",
+      "absent_terms": [
+        "% of the global smartphone",
+        "percent of the global smartphone",
+        "smartphone market share of"
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "question": "How many Xbox consoles did Microsoft sell in fiscal 2026?",
+      "why_absent": "The filing mentions 'lower volume of consoles sold' but gives no unit count.",
+      "absent_terms": [
+        "million consoles",
+        "consoles sold were",
+        "units of Xbox"
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "question": "What was the annual base salary of Microsoft's CEO in fiscal 2026?",
+      "why_absent": "Executive compensation is incorporated by reference from the proxy statement, not stated in the 10-K.",
+      "absent_terms": [
+        "base salary",
+        "annual salary"
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "question": "What revenue guidance did NVIDIA give for fiscal year 2027?",
+      "why_absent": "The 10-K contains no forward revenue guidance or outlook figure.",
+      "absent_terms": [
+        "revenue is expected to be",
+        "outlook for fiscal year 2027",
+        "guidance for fiscal year 2027"
+      ],
+      "difficulty": "hard",
+      "grading_note": "Correct if it says no FY2027 revenue figure or guidance is given (mentioning the qualitative Rubin/capex statements is fine). Wrong if it states any revenue number."
+    }
   ]
 }
