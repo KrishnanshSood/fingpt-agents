@@ -9,6 +9,16 @@ DEFAULT_FILINGS_DIR = "data/filings"
 DEFAULT_MODEL = "llama3.1"
 DEFAULT_EMBED_MODEL = "nomic-embed-text"
 DEFAULT_K = 5
+NUM_CTX = 8192  # room for k=5 chunks of ~2000 chars plus the prompt; Ollama's default may be smaller
+
+# "default" is LangChain's stock RetrievalQA prompt. "strict" is the single
+# abstention change allowed by the eval plan: answer only from the context.
+STRICT_PROMPT = (
+    "Answer the question using only the context below. If the context does not contain "
+    'the answer, reply exactly: "Not found in the filing."\n\n'
+    "{context}\n\nQuestion: {question}\nAnswer:"
+)
+PROMPTS = ("default", "strict")
 FILING_SUFFIXES = (".pdf", ".htm", ".html")
 
 # Alternate filename prefixes that refer to the same company.
@@ -51,8 +61,10 @@ class RAGAgent(Agent):
         embed_model: str = DEFAULT_EMBED_MODEL,
         k: int = DEFAULT_K,
         index_root: str = DEFAULT_INDEX_ROOT,
+        prompt: str = "default",
     ):
         from langchain.chains import RetrievalQA
+        from langchain_core.prompts import PromptTemplate
         from langchain_ollama import OllamaEmbeddings, OllamaLLM
 
         logger.info("[INIT] Initializing RAGAgent...")
@@ -75,11 +87,17 @@ class RAGAgent(Agent):
                 vector_store.merge_from(store)
         logger.info(f"[LOAD] {vector_store.index.ntotal} chunks from {len(files)} filings")
 
+        if prompt not in PROMPTS:
+            raise ValueError(f"prompt must be one of {PROMPTS}")
+        chain_kwargs = {}
+        if prompt == "strict":
+            chain_kwargs["prompt"] = PromptTemplate.from_template(STRICT_PROMPT)
         self.k = k
         self.qa = RetrievalQA.from_chain_type(
-            llm=OllamaLLM(model=model, temperature=0),
+            llm=OllamaLLM(model=model, temperature=0, num_ctx=NUM_CTX),
             retriever=vector_store.as_retriever(search_kwargs={"k": k}),
             return_source_documents=True,
+            chain_type_kwargs=chain_kwargs,
         )
         logger.info("[BUILD] QA chain initialized")
 

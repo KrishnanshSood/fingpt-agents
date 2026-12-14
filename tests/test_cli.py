@@ -13,6 +13,7 @@ def test_parser_has_expected_commands():
     assert parser.parse_args(["ingest", "--ticker", "AAPL"]).func is cli.cmd_ingest
     assert parser.parse_args(["ask", "What?"]).func is cli.cmd_ask
     assert parser.parse_args(["market"]).func is cli.cmd_market
+    assert parser.parse_args(["eval", "--prompt", "strict"]).func is cli.cmd_eval
     with pytest.raises(SystemExit):
         parser.parse_args(["ingest"])  # --ticker is required
 

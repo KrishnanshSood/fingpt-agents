@@ -40,6 +40,26 @@ def cmd_ask(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval(args: argparse.Namespace) -> int:
+    from fingpt_agents import evaluation
+
+    if args.summarize:
+        paths = args.summarize
+    else:
+        new = evaluation.run(
+            args.questions, out_dir=args.out_dir, prompt=args.prompt, limit=args.limit,
+            model=args.model, embed_model=args.embed_model, k=args.k, filings_dir=args.filings_dir,
+        )
+        paths = (args.compare or []) + [str(new)]
+        print(f"Raw results: {new}")
+    summary = evaluation.write_summary(paths, f"{args.out_dir}/summary.md", grader_check=args.grader_check)
+    for name, m in [(p, evaluation.metrics(evaluation.load_results(p))) for p in paths]:
+        print(f"{name}: numeric {evaluation.pct(m['numeric'])}, text {evaluation.pct(m['text'])}, "
+              f"recall@k {evaluation.pct(m['recall'])}, abstention {evaluation.pct(m['unanswerable'])}")
+    print(f"Summary: {summary}")
+    return 0
+
+
 def cmd_market(args: argparse.Namespace) -> int:
     from fingpt_agents.agents.insights_agent import InsightsAgent
 
@@ -79,6 +99,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-k", type=int, default=5, help="number of chunks to retrieve")
     p.add_argument("--filings-dir", default="data/filings")
     p.set_defaults(func=cmd_ask)
+
+    p = sub.add_parser("eval", help="run the gold eval set through the RAG pipeline")
+    p.add_argument("--questions", default="eval/questions.jsonl")
+    p.add_argument("--prompt", choices=["default", "strict"], default="default")
+    p.add_argument("--limit", type=int, default=None, help="only the first N questions")
+    p.add_argument("--model", default="llama3.1")
+    p.add_argument("--embed-model", default="nomic-embed-text")
+    p.add_argument("-k", type=int, default=5)
+    p.add_argument("--filings-dir", default="data/filings")
+    p.add_argument("--out-dir", default="eval/results")
+    p.add_argument("--compare", nargs="+", help="earlier result files to show side by side in summary.md")
+    p.add_argument("--summarize", nargs="+", help="only rebuild summary.md from these result files")
+    p.add_argument("--grader-check", default="eval/results/grader_check.json")
+    p.set_defaults(func=cmd_eval)
 
     p = sub.add_parser("market", help="summarize processed market data")
     p.add_argument("--ticker", action="append", default=None, help="ticker symbol (repeatable)")
