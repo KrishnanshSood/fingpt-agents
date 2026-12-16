@@ -234,6 +234,8 @@ def metrics(results: List[dict]) -> Dict:
         "unanswerable": rate(by_type["unanswerable"]),
         "recall": (sum(bool(r["retrieval_hit"]) for r in answerable), len(answerable)),
         "false_abstain": (sum(r["abstained"] for r in answerable), len(answerable)),
+        "acc_hit": rate([r for r in answerable if r["retrieval_hit"]]),
+        "acc_miss": rate([r for r in answerable if not r["retrieval_hit"]]),
         "by_ticker": {t: rate([r for r in answerable if r["ticker"] == t])
                       for t in sorted({r["ticker"] for r in results})},
         "latency_mean": statistics.mean(lat) if lat else 0,
@@ -278,6 +280,8 @@ def write_summary(result_paths: List[str], out_path: str = "eval/results/summary
             ("Unanswerable: correct abstentions", lambda m: pct(m["unanswerable"])),
             ("Retrieval recall@k (numeric + text)", lambda m: pct(m["recall"])),
             ("False abstentions on answerable", lambda m: pct(m["false_abstain"])),
+            ("Answerable accuracy when retrieval hit", lambda m: pct(m["acc_hit"])),
+            ("Answerable accuracy when retrieval missed", lambda m: pct(m["acc_miss"])),
             ("Latency mean / median / p90 (s)",
              lambda m: f"{m['latency_mean']:.1f} / {m['latency_median']:.1f} / {m['latency_p90']:.1f}")]
     for label, fn in rows:
@@ -287,6 +291,10 @@ def write_summary(result_paths: List[str], out_path: str = "eval/results/summary
     lines.append("")
 
     final_name, final = runs[-1]
+    if len(runs) == 1 and final[0]["config"]["prompt"] == "default":
+        lines += ["Only the stock RetrievalQA prompt was run. The plan allowed one abstention-prompt change "
+                  "(\"strict\") only if abstention on unanswerable questions was poor; it was not, so the "
+                  "prompt was never changed or tuned on these questions. No LLM judge was used.", ""]
     hard = [r for r in final if r["gold"].get("difficulty") == "hard"]
     for r in hard:
         lines += [f"Hard case `{r['id']}` (tagged hard): {'correct' if r['correct'] else 'wrong'}. "
@@ -295,9 +303,8 @@ def write_summary(result_paths: List[str], out_path: str = "eval/results/summary
     if grader_check and Path(grader_check).exists():
         gc = json.loads(Path(grader_check).read_text(encoding="utf-8"))
         lines += ["## Grader check by hand", "",
-                  f"{gc['agree']} of {gc['n']} randomly sampled graded answers (seed {gc['seed']}, run "
-                  f"`{gc['run']}`) were judged correctly graded by a human reviewer. "
-                  f"{gc.get('note', '')}", ""]
+                  f"The grader agreed with a hand check on {gc['agree']} of {gc['n']} sampled answers "
+                  f"(seed {gc['seed']}, run `{gc['run']}`). {gc.get('note', '')}", ""]
 
     lines += ["## Grading rules", "", RULES, "### Key-term aliases", ""]
     aliased = [r["gold"] for r in final if r["type"] == "text" and r["gold"].get("aliases")]
