@@ -1,0 +1,7 @@
+{
+  "run": "20261216-114125-default.jsonl",
+  "seed": 0,
+  "n": 10,
+  "agree": 10,
+  "note": "Sample: 4 numeric, 4 text, 2 unanswerable, drawn with eval/sample_graded.py. Caveats: text grading is key-term based and lenient (MSFT-text-06 passes on the substring 'invest', and a negated answer containing the key terms would also pass); the sample contained no borderline numeric answers, so the 1% tolerance was not exercised by the hand check."
+}
