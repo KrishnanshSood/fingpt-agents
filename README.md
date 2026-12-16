@@ -2,24 +2,24 @@
 
 **Evaluated on 47 questions across the AAPL, MSFT and NVDA FY2026 10-Ks: 57% numeric accuracy (12/21), 67% text accuracy (14/21), 55% retrieval recall@5 (23/42), abstained correctly on 5 of 5 unanswerable questions.** Every miss traced back to retrieval: when the right chunk was retrieved, the answer was correct 23 of 23 times. Details in [Evaluation](#evaluation).
 
-A multi-agent RAG system for asking questions about SEC 10-K filings using local LLMs.
+A staged RAG pipeline for asking questions about SEC 10-K filings using local LLMs.
 
-Built as a study in **grounded financial Q&A** — answering questions about long, dense regulatory documents without hallucinating, using a fully local stack (no API costs, no data leakage).
+Built as a study in **grounded financial Q&A**: answering questions about long, dense regulatory documents with answers grounded in retrieved filing text, using a fully local stack (no API costs, no data leakage). See [Evaluation](#evaluation) for how often that holds.
 
 ## The problem with single-shot LLM analysis of 10-Ks
 
-A single Apple 10-K is 100–200 pages. You cannot stuff all of it into one LLM call:
+A single Apple 10-K is 100 to 200 pages. You cannot stuff all of it into one LLM call:
 
-- **Context dilution** — even with long context windows, retrieval precision drops sharply when the model has to find a specific fact in a sea of unrelated content.
-- **Cost / latency** — long contexts are expensive on commercial APIs and slow on local models.
-- **No source attribution** — when the model answers, you can't tell which page or section it pulled from.
+- **Context dilution:** even with long context windows, retrieval precision drops sharply when the model has to find a specific fact in a sea of unrelated content.
+- **Cost / latency:** long contexts are expensive on commercial APIs and slow on local models.
+- **No source attribution:** when the model answers, you can't tell which page or section it pulled from.
 
-FinGPT-Agents splits the work across specialist agents with structured handoffs.
+FinGPT-Agents splits the work into a staged pipeline: ingestion, indexing, retrieval and answering.
 
 ## Architecture
 
 ```
-Raw 10-K PDFs
+Raw 10-K filings (HTML or PDF)
     ↓
 [Filings download]     → 10-K primary documents from SEC EDGAR
     ↓
@@ -40,9 +40,9 @@ Answer + retrieved source chunks
 **Key design choices:**
 
 - **Local-first stack** (Ollama + FAISS). No API costs, no data leaving the machine. Important for financial filings in a production setting where firms can't send their analysis queries to external APIs.
-- **Separate ingestion, processing, and retrieval** as distinct agents — each is independently testable and swappable. Want a different embedding model? Replace one agent.
+- **Separate ingestion, indexing, retrieval and answering stages.** Each stage is independently testable and swappable. Want a different embedding model? Replace one stage.
 - **FAISS for vector storage**: a single 10-K produces about 160 to 230 chunks of 2,000 characters here, so FAISS is not needed for speed at this size, but it keeps the door open for indexing many filings.
-- **Retrieval before generation** — the LLM only sees the chunks most relevant to the question, not the whole filing. This is what keeps the answers grounded and cheap.
+- **Retrieval before generation:** the LLM only sees the chunks most relevant to the question, not the whole filing. This is what keeps the answers grounded and cheap.
 
 ## Stack
 
@@ -159,8 +159,7 @@ the answer was not in the top 5.
    Apple's FY2024 operating income from the comparative columns. Asked for
    Microsoft's total assets, it reported a "long-lived assets" figure.
 
-So the measured bottleneck is retrieval, especially for numbers that live in
-financial-statement tables. The likely causes (table chunks with little
+So the measured bottleneck is retrieval. The likely causes (table chunks with little
 surrounding text, a single dense retriever) have not been tested yet.
 
 ## Limitations (honest ones)
@@ -171,11 +170,11 @@ surrounding text, a single dense retriever) have not been tested yet.
 - **The 1% numeric tolerance was not hand-checked.** The hand-checked sample had no borderline numeric answers, so the human check did not test the tolerance rule.
 - **The unanswerable check is simple.** An answer counts as a correct abstention if it contains a refusal phrase and states no figure that is absent from the retrieved chunks.
 - **Older AAPL files.** The AAPL files for 2020 to 2024 were exhibits rather than 10-Ks and have been removed. The remaining 2016 to 2019 PDFs and the scanned 2022 PDF are not part of the evaluation.
-- **No cross-filing reasoning yet.** The RAG retrieval is per-question; comparing "How did Apple's R&D spend change from 2020 to 2023?" still relies on the LLM stitching together separately-retrieved chunks.
+- **No cross-filing reasoning yet.** The RAG retrieval is per-question; comparing "How did Apple's R&D spend change from 2016 to 2019?" still relies on the LLM stitching together separately-retrieved chunks.
 
 ## What's next
 
-- **Cross-filing comparison agent** — for year-over-year and multi-company queries
+- **Cross-filing comparison agent** for year-over-year and multi-company queries
 - **Skeptic-validation agent** that flags low-confidence answers before returning them (drawing on the verifier pattern from a separate research project)
 - **Web UI** (Streamlit) so non-technical users can ingest filings and ask questions without setting up Ollama themselves
 - **Better retrieval**, the measured bottleneck: for example hybrid keyword plus vector search, or table-aware chunking, judged against the same gold set
